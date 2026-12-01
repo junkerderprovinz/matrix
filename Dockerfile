@@ -81,6 +81,16 @@ LABEL org.opencontainers.image.title="Matrix All-in-One" \
       org.opencontainers.image.vendor="junkerderprovinz" \
       maintainer="junkerderprovinz"
 
+# Dashboards that read container labels list Matrix with these. The address
+# depends on the host, so the template sets homepage.href.
+LABEL homepage.group="Network" \
+      homepage.name="Matrix" \
+      homepage.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/matrix/icon.png?v=1" \
+      homepage.description="Matrix homeserver with a web client" \
+      glance.name="Matrix" \
+      glance.icon="https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/matrix/icon.png?v=1" \
+      glance.description="Matrix homeserver with a web client"
+
 # s6-overlay runs as root; Synapse and MAS drop to PUID:PGID with gosu.
 # hadolint ignore=DL3002
 USER root

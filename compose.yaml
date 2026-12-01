@@ -43,3 +43,12 @@ services:
       TZ: Europe/Vienna
       PUID: "1000"
       PGID: "1000"
+    labels:
+      homepage.href: ""
+      homepage.group: Network
+      homepage.name: Matrix
+      homepage.icon: "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/matrix/icon.png?v=1"
+      homepage.description: "Matrix homeserver with a web client"
+      glance.name: Matrix
+      glance.icon: "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/matrix/icon.png?v=1"
+      glance.description: "Matrix homeserver with a web client"
