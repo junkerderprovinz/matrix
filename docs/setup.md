@@ -921,10 +921,19 @@ affected: that proxy host forwards the entire subdomain to Synapse on `8008`, so
 docker logs matrix --follow --tail 100
 ```
 
-**Synapse's own logs** (if configured in /data/logs/):
-```bash
-tail -f /mnt/user/appdata/matrix/logs/homeserver.log
-```
+The log holds warnings, errors and what Synapse and the auth service print while they start. Single
+requests and routine background work stay out of it, because every idle client keeps a `/sync`
+request open and would add a line every 30 seconds.
+
+To see every request while you look into a problem:
+
+- **Synapse:** copy `log.config` in `/mnt/user/appdata/matrix/` to `log-verbose.yaml` in the same
+  folder, change `level: WARNING` under `root:` to `level: INFO` in the copy, and add
+  `log_config: /data/log-verbose.yaml` to `homeserver-custom.yaml`. Edit the copy, because the
+  container rewrites `log.config` on every start.
+- **Auth service:** add the variable `RUST_LOG` with the value `info` to the container.
+
+Restart the container afterwards, and take both out again once you are done.
 
 ### TURN/video calls not working
 

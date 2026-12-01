@@ -261,6 +261,20 @@ jobs:
                 cleanup; exit 1
               fi
               echo "✅ the banner is in the log"
+              # Every client holds a long-poll /sync open, so a request log turns
+              # each idle client into a line every 30 seconds.
+              for _ in 1 2 3; do curl -fsS -o /dev/null http://localhost:8008/_matrix/client/versions; done
+              SYNAPSE_LOG=$(docker logs mx-smoke 2>&1)
+              if grep -q 'Processed request' <<< "${SYNAPSE_LOG}"; then
+                echo "❌ Synapse logs every request:"
+                grep 'Processed request' <<< "${SYNAPSE_LOG}" | tail -5
+                cleanup; exit 1
+              fi
+              if ! grep -q 'Synapse now listening on TCP port 8008' <<< "${SYNAPSE_LOG}"; then
+                echo "❌ the Synapse startup lines are gone from the log"
+                cleanup; exit 1
+              fi
+              echo "✅ requests stay out of the log, the startup lines stay in"
               cleanup
               exit 0
             fi
@@ -342,6 +356,17 @@ jobs:
           [ -n "${MAS_TABLES}" ] && [ "${MAS_TABLES}" != "0" ] \
             || { echo "❌ MAS created no tables in its own database"; exit 1; }
           echo "✅ MAS migrated its own database (${MAS_TABLES} tables)"
+          # Synapse asks MAS about every access token, so a response log grows with
+          # every client request.
+          MAS_LOG=$(docker logs mx-auth 2>&1)
+          if grep -q 'http.server.response' <<< "${MAS_LOG}"; then
+            echo "❌ MAS logs every response:"
+            grep 'http.server.response' <<< "${MAS_LOG}" | tail -5
+            exit 1
+          fi
+          grep -q 'Listening on http://0.0.0.0:8090' <<< "${MAS_LOG}" \
+            || { echo "❌ the MAS startup lines are gone from the log"; exit 1; }
+          echo "✅ MAS responses stay out of the log, the startup lines stay in"
           # Secrets must survive a restart, or every issued token dies on reboot
           BEFORE=$(docker exec mx-auth sha256sum /data/mas/encryption.secret /data/mas/keys/rsa.key)
           docker restart mx-auth >/dev/null

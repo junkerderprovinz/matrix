@@ -216,7 +216,9 @@ else:
 
 # The generated <SERVER_NAME>.log.config has a rolling file handler with a relative
 # filename, which fails in the read-only s6 service directory. Every log config is
-# replaced with a console-only one, so the logs end up in `docker logs`.
+# replaced with a console-only one, so the logs end up in `docker logs`. It keeps
+# warnings and the startup lines: at INFO every idle /sync long-poll and every
+# housekeeping loop writes a line, thousands an hour on a quiet server.
 os.makedirs("/data/logs", exist_ok=True)
 clean_log_cfg = {
     "version": 1,
@@ -237,9 +239,12 @@ clean_log_cfg = {
     },
     "loggers": {
         "synapse.storage.SQL": {"level": "INFO"},
-        "twisted": {"handlers": ["console"], "propagate": False, "level": "INFO"},
+        "synapse.app": {"level": "INFO"},
+        "synapse.config.logger": {"level": "INFO"},
+        "synapse.storage.prepare_database": {"level": "INFO"},
+        "twisted": {"handlers": ["console"], "propagate": False, "level": "WARNING"},
     },
-    "root": {"level": "INFO", "handlers": ["console"]},
+    "root": {"level": "WARNING", "handlers": ["console"]},
     "disable_existing_loggers": False,
 }
 

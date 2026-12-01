@@ -30,5 +30,11 @@ while [ ! -s "${CONFIG}" ]; do
     sleep 1
 done
 
+# Synapse asks MAS about every access token, so a line per response would grow
+# with every client. RUST_LOG filters on the target, which for the
+# http.server.response lines is mas_cli::server, and 4xx and 5xx still come
+# through as WARN and ERROR. A RUST_LOG set on the container wins.
+export RUST_LOG="${RUST_LOG:-info,mas_cli::server=warn,mas_handlers::activity_tracker=warn,mas_tasks=warn}"
+
 echo "[mas] Starting Matrix Authentication Service on port 8090 ..."
 exec gosu "${PUID}:${PGID}" /usr/local/bin/mas-cli server --config "${CONFIG}"
