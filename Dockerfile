@@ -138,7 +138,7 @@ RUN pip install --no-cache-dir --break-system-packages synapse-s3-storage-provid
 # renovate: datasource=pypi depName=soupsieve
 ARG SOUPSIEVE_VERSION=4.1.4
 # renovate: datasource=pypi depName=tornado
-ARG TORNADO_VERSION=6.6.1
+ARG TORNADO_VERSION=6.6.2
 # The image carries setuptools 83.0.0, which has an advisory fixed in 84.1.0.
 # renovate: datasource=pypi depName=setuptools
 ARG SETUPTOOLS_VERSION=84.2.1
