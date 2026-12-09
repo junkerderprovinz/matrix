@@ -48,7 +48,7 @@ FROM ghcr.io/element-hq/matrix-authentication-service:${MAS_VERSION} AS mas
 # x/sys v0.1.0 gosu's go.mod asks for. So gosu is built here, with the Go
 # checksum database verifying its source and x/sys. It cross-compiles natively,
 # as Go under QEMU is slow and can hang.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS gosu
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001 AS gosu
 # renovate: datasource=github-tags depName=tianon/gosu
 ARG GOSU_VERSION=1.20
 # renovate: datasource=go depName=golang.org/x/sys
