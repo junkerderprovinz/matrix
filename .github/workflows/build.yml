@@ -1,18 +1,21 @@
 # Builds the multi-arch image and pushes it to GHCR, and to Docker Hub once
 # DOCKERHUB_USERNAME and DOCKERHUB_TOKEN are both set.
 #
-#   * push to main  -> edge, main, sha-<short>
+#   * push to main  -> edge, main, sha-<short>, and latest when every commit
+#                      since the newest release came from a Renovate pull request
 #   * tag v*.*.*    -> <version>, <major>.<minor>, <major>, sha-<short>, and
 #                      latest when that tag is the newest release
 #   * weekly cron and manual workflow_dispatch
 #                   -> the newest release rebuilt without the layer cache, under
-#                      its version tags and latest
+#                      its version tags and latest, or main under edge and latest
+#                      when it is ahead by Renovate commits only
 #
 # os-updates.yml puts pending Debian updates on top of latest every Monday.
 #
 # The image carries the repo's version, so every release is its own update.
 # Synapse and the other components are pinned in the Dockerfile, where Renovate
-# bumps them, and reach latest with the next release.
+# bumps them, and reach latest as soon as such a merge has built. A change of
+# our own waits on edge for the next release.
 
 name: Build & Push Docker Image
 
@@ -70,10 +73,18 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
-  # Rebuilds refresh the newest release, which is what people run, not the
-  # tip of main.
+  state:
+    if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@59ddd6f5a35ac6f4a3e623b1a0b2263b8158b191 # main
+
+  # Rebuilds refresh the newest release, which is what people run, unless main
+  # has moved on by Renovate commits alone and latest already carries it.
   release:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: state
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.state.outputs.components-only != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -92,7 +103,7 @@ jobs:
           echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" >> "$GITHUB_OUTPUT"
 
   build-and-push:
-    needs: release
+    needs: [state, release]
     if: ${{ !failure() && !cancelled() }}
     name: Build & Push
     runs-on: ubuntu-latest
@@ -126,8 +137,8 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
-      # latest moves only for the newest release tag: an unreleased merge stays
-      # on edge, and re-cutting an older version cannot drag latest back to it.
+      # A tag build moves latest only for the newest release tag, so re-cutting
+      # an older version cannot drag latest back to it.
       # sort -V orders versions, so v3.10.0 beats v3.9.0.
       - name: Is this the newest release tag?
         id: newest
@@ -161,7 +172,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }}
             type=semver,pattern={{major}},value=${{ needs.release.outputs.tag }}
             type=raw,value=edge,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.release.outputs.tag == '' }}
-            type=raw,value=latest,enable=${{ (github.ref_type == 'tag' && steps.newest.outputs.is_newest == 'true') || needs.release.outputs.tag != '' }}
+            type=raw,value=latest,enable=${{ (github.ref_type == 'tag' && steps.newest.outputs.is_newest == 'true') || needs.release.outputs.tag != '' || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.state.outputs.components-only == 'true') }}
             type=sha,format=short,enable=${{ needs.release.outputs.tag == '' }}
           labels: |
             org.opencontainers.image.title=Matrix All-in-One
@@ -184,7 +195,7 @@ jobs:
           load: true
           tags: matrix:smoke-amd64
           cache-from: type=gha
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
           # A cached runtime stage would bring back the Debian packages of the
           # build that wrote the cache, skipping the apt upgrade.
           no-cache-filters: runtime
@@ -554,7 +565,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          no-cache: ${{ needs.release.outputs.tag != '' }}
+          no-cache: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
           no-cache-filters: runtime
 
       # The description sync uses the push token too: an access token with read,
