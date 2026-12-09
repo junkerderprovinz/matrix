@@ -138,20 +138,29 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       # A tag build moves latest only for the newest release tag, so re-cutting
-      # an older version cannot drag latest back to it.
-      # sort -V orders versions, so v3.10.0 beats v3.9.0.
-      - name: Is this the newest release tag?
-        id: newest
-        if: github.ref_type == 'tag'
+      # an older version cannot drag latest back to it. sort -V orders versions,
+      # so v3.10.0 beats v3.9.0.
+      - name: Does this build move latest?
+        id: latest
+        env:
+          REBUILD_TAG: ${{ needs.release.outputs.tag }}
+          COMPONENTS_ONLY: ${{ needs.state.outputs.components-only }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          newest=$(git ls-remote --tags --refs origin 'v*.*.*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          echo "this tag: ${GITHUB_REF_NAME}, newest: ${newest}"
-          if [ "${newest}" = "${GITHUB_REF_NAME}" ]; then
-            echo "is_newest=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_newest=false" >> "$GITHUB_OUTPUT"
+          move=false
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            newest=$(git ls-remote --tags --refs origin 'v*.*.*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            echo "this tag: ${GITHUB_REF_NAME}, newest: ${newest}"
+            if [ "${newest}" = "${GITHUB_REF_NAME}" ]; then
+              move=true
+            fi
+          elif [ -n "${REBUILD_TAG}" ]; then
+            move=true
+          elif [ "${GITHUB_REF}" = "refs/heads/${DEFAULT_BRANCH}" ] && [ "${COMPONENTS_ONLY}" = true ]; then
+            move=true
           fi
+          echo "move=${move}" >> "$GITHUB_OUTPUT"
 
       - name: Extract metadata
         id: meta
@@ -172,7 +181,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }}
             type=semver,pattern={{major}},value=${{ needs.release.outputs.tag }}
             type=raw,value=edge,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.release.outputs.tag == '' }}
-            type=raw,value=latest,enable=${{ (github.ref_type == 'tag' && steps.newest.outputs.is_newest == 'true') || needs.release.outputs.tag != '' || (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.state.outputs.components-only == 'true') }}
+            type=raw,value=latest,enable=${{ steps.latest.outputs.move == 'true' }}
             type=sha,format=short,enable=${{ needs.release.outputs.tag == '' }}
           labels: |
             org.opencontainers.image.title=Matrix All-in-One
