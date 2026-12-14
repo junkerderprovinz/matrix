@@ -43,11 +43,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install shellcheck
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends shellcheck
-
       - name: Run shellcheck on all shell scripts
         run: |
           # The s6 run scripts have no .sh extension.
