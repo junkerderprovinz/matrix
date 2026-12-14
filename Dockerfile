@@ -144,7 +144,7 @@ ARG TORNADO_VERSION=6.6.2
 ARG SETUPTOOLS_VERSION=84.2.1
 # pip 26.2.2 vendors urllib3 2.7.0 and msgpack 1.1.2, and 26.3 the fixed releases.
 # renovate: datasource=pypi depName=pip
-ARG PIP_VERSION=26.3
+ARG PIP_VERSION=26.3.1
 # --no-deps keeps pip away from the rest of Synapse's dependencies.
 RUN pip install --no-cache-dir --break-system-packages --no-deps \
         "soupsieve==${SOUPSIEVE_VERSION}" "tornado==${TORNADO_VERSION}" \
