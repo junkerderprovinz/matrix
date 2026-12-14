@@ -121,11 +121,11 @@ RUN apt-get update \
        done \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=gosu /gosu /usr/local/bin/gosu
-# Synapse's start.py runs /usr/sbin/gosu, the Debian copy its image brings, so
-# that path leads to ours and the record of the Debian package goes with it.
-RUN ln -sf /usr/local/bin/gosu /usr/sbin/gosu \
-    && rm -f /var/lib/dpkg/status.d/gosu
+# Synapse's start.py runs /usr/sbin/gosu, the Debian copy its image brings, so ours
+# replaces that file. A symlink there would leave scanners reading the old binary
+# from the base layer.
+COPY --from=gosu /gosu /usr/sbin/gosu
+RUN rm -f /var/lib/dpkg/status.d/gosu
 
 # Optional S3 media storage (matrix-org/synapse-s3-storage-provider), unused unless
 # S3_MEDIA_ENABLED=true. The official image installs Synapse into the system
