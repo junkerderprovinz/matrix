@@ -52,7 +52,7 @@ FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9
 # renovate: datasource=github-tags depName=tianon/gosu
 ARG GOSU_VERSION=1.20
 # renovate: datasource=go depName=golang.org/x/sys
-ARG XSYS_VERSION=v0.50.0
+ARG XSYS_VERSION=v0.51.0
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
