@@ -35,14 +35,14 @@ jobs:
 
       - name: Create release (manual changelog)
         if: steps.notes.outputs.has_notes == 'true'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           body_path: ${{ steps.notes.outputs.notes_file }}
           make_latest: true
 
       - name: Create release (auto-generated)
         if: steps.notes.outputs.has_notes == 'false'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           generate_release_notes: true
           make_latest: true
