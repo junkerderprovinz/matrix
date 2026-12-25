@@ -88,15 +88,19 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 The people, rooms and messages in these pictures are made up.
 
-<p align="center">
-  <img src=".github/assets/screenshots/matrix-1.png" alt="Element Web in a browser window, showing a room called Homelab with a conversation between four people" width="100%">
-  <br><em>Element Web, served by the container itself, talking to your own Synapse</em>
-</p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/matrix/main/.github/assets/screenshots/matrix-1.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/matrix/main/.github/assets/screenshots/matrix-1-light.png" alt="Element Web in dark mode with six rooms on the left and the Homelab room open, where four people chat about a drawing of a garden shed" width="100%"></picture></p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/matrix-2.png" alt="Ketesa in a browser window, listing the four users of the server" width="100%">
-  <br><em>Ketesa, the admin page in the same image, for users, rooms and registration tokens</em>
-</p>
+### Your own chat server, your own rules
+
+Synapse and Element Web come from one container on your server. Family, friends and the book club each get a room of their own.
+
+<br>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/matrix/main/.github/assets/screenshots/matrix-2.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/matrix/main/.github/assets/screenshots/matrix-2-light.png" alt="The Ketesa admin page in dark mode with a list of ten users, their display names, who is an administrator and when each account was created" width="100%"></picture></p>
+
+### Run it from the browser
+
+Ketesa, the admin page that ships with it, looks after users, rooms and invite tokens. No command line needed.
 
 <br>
 
