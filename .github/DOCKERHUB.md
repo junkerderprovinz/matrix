@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-A Docker image for running your own <b>Matrix homeserver</b> on Unraid.
+A Docker image for running your own <b>Matrix homeserver</b>.
 No manual config file editing and no SSH access to the container required.
 Enter your domain and database credentials and the container handles the rest.
 </p>

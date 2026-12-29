@@ -40,7 +40,7 @@ case "$(printf '%s' "${AUTH_ENABLED:-false}" | tr '[:upper:]' '[:lower:]')" in
         ;;
 esac
 
-/usr/local/bin/print-banner.sh "Matrix" "Synapse + Element + coturn, plug-and-play for Unraid"
+/usr/local/bin/print-banner.sh "Matrix" "Synapse + Element + coturn"
 
 # Plain ANSI codes, since tput needs a terminfo database the image may lack.
 # printf '%b' because echo -e is not POSIX.

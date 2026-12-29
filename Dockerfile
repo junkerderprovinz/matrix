@@ -74,7 +74,7 @@ ARG S6_OVERLAY_VERSION
 ARG TARGETARCH
 
 LABEL org.opencontainers.image.title="Matrix All-in-One" \
-      org.opencontainers.image.description="Synapse + coturn + Element Web + Ketesa admin UI, plug-and-play for Unraid" \
+      org.opencontainers.image.description="Matrix homeserver in one container: Synapse, coturn, Element Web and the Ketesa admin page." \
       org.opencontainers.image.source="https://github.com/junkerderprovinz/matrix" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.github.junkerderprovinz.matrix.synapse-version="${SYNAPSE_VERSION}" \

@@ -603,7 +603,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
-          short-description: "Matrix Synapse homeserver plus the Element web client, one container for Unraid."
+          short-description: "Matrix homeserver in one container: Synapse, coturn, Element Web and the Ketesa admin page."
           # The full README exceeds Docker Hub's 25000-byte description limit (it
           # gets truncated mid-page), so Docker Hub gets a condensed edition that
           # links back to GitHub for the full docs.
