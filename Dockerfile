@@ -15,7 +15,7 @@ ARG SYNAPSE_VERSION=v1.167.0
 ARG ELEMENT_VERSION=v1.12.38
 # Ketesa follows the registry, as its GitHub tags do not all get an image.
 # renovate: datasource=docker depName=ghcr.io/etkecc/ketesa
-ARG SYNAPSE_ADMIN_VERSION=v1.5.2
+ARG SYNAPSE_ADMIN_VERSION=v1.6.0
 # renovate: datasource=docker depName=ghcr.io/element-hq/matrix-authentication-service
 ARG MAS_VERSION=1.31.1
 # renovate: datasource=github-releases depName=just-containers/s6-overlay versioning=loose
